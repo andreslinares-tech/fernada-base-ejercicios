@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Base de Ejercicios · FERNADA OS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital@1&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: { extend: {
+    fontFamily: { sans: ['Inter','sans-serif'], serif: ['"Source Serif 4"','serif'] },
+    colors: {
+      ink: '#0e0d12', panel: '#17161d', edge: '#26242f',
+      morning: '#f4b860', afternoon: '#6fd0a8', evening: '#9d8cf0',
+    }
+  }}
+}
+</script>
+<style>
+  body { background: radial-gradient(1200px 600px at 50% -10%, #1c1a24 0%, #0e0d12 55%); }
+  .grain::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.035;z-index:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+  .card { transition: transform .15s ease, border-color .15s ease, opacity .2s ease; }
+  .card:hover { transform: translateY(-2px); }
+  .done { opacity: .55; }
+  .done .title { text-decoration: line-through; text-decoration-color: rgba(255,255,255,.35); }
+  ::-webkit-scrollbar{width:10px} ::-webkit-scrollbar-thumb{background:#2c2a35;border-radius:8px}
+  .hidden-card { display:none !important; }
+</style>
+</head>
+<body class="grain text-slate-200 font-sans min-h-screen">
+<div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-10">
+
+  <!-- Header -->
+  <header class="mb-8">
+    <p class="text-xs tracking-[0.3em] text-slate-500 uppercase mb-3">FERNADA OS · Base terapéutica</p>
+    <h1 class="text-4xl sm:text-5xl font-bold leading-tight">
+      Base de <span class="bg-gradient-to-r from-morning via-afternoon to-evening bg-clip-text text-transparent">90 ejercicios</span>
+    </h1>
+    <p class="mt-4 text-slate-400 max-w-2xl serif italic text-lg">
+      Una base para revisar y aprobar. Tocá cada tarjeta para aprobarla, filtrá por momento o día, y mandale a Andrés lo que quieras cambiar.
+    </p>
+  </header>
+
+  <!-- Progreso -->
+  <div class="bg-panel/70 border border-edge rounded-2xl p-4 mb-6 backdrop-blur">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-sm text-slate-400">Aprobados</span>
+      <span class="text-sm font-semibold"><span id="doneCount">0</span> / 90</span>
+    </div>
+    <div class="h-2 rounded-full bg-edge overflow-hidden">
+      <div id="bar" class="h-full w-0 bg-gradient-to-r from-morning via-afternoon to-evening transition-all"></div>
+    </div>
+    <div class="flex gap-2 mt-3">
+      <button onclick="resetAll()" class="text-xs px-3 py-1.5 rounded-lg bg-edge/60 hover:bg-edge text-slate-300">Reiniciar aprobaciones</button>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="space-y-3 mb-8">
+    <div class="flex flex-wrap gap-2" id="momentFilters">
+      <button data-m="all"       class="fbtn active">Todos los momentos</button>
+      <button data-m="morning"   class="fbtn"><span class="dot bg-morning"></span>🌅 Mañana</button>
+      <button data-m="afternoon" class="fbtn"><span class="dot bg-afternoon"></span>🏃 Tarde</button>
+      <button data-m="evening"   class="fbtn"><span class="dot bg-evening"></span>🌙 Noche</button>
+    </div>
+    <div class="flex flex-wrap gap-2" id="dayFilters">
+      <button data-d="all" class="fbtn active">Todos los días</button>
+      <button data-d="Lun" class="fbtn">Lun</button>
+      <button data-d="Mar-Jue" class="fbtn">Mar-Jue</button>
+      <button data-d="Vie" class="fbtn">Vie</button>
+      <button data-d="Sáb" class="fbtn">Sáb</button>
+      <button data-d="Dom" class="fbtn">Dom</button>
+    </div>
+  </div>
+
+  <!-- Secciones -->
+  <main id="sections" class="space-y-12"></main>
+
+  <footer class="mt-16 text-center text-slate-600 text-xs">
+    FERNADA OS · base-ejercicios · las aprobaciones se guardan en este dispositivo
+  </footer>
+</div>
+
+<style>
+  .fbtn{display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;padding:.45rem .8rem;border-radius:.7rem;
+    background:#17161d;border:1px solid #26242f;color:#9aa;cursor:pointer;transition:.15s}
+  .fbtn:hover{border-color:#3a3745;color:#cbd}
+  .fbtn.active{background:#221f2b;border-color:#4a4658;color:#fff}
+  .dot{width:.5rem;height:.5rem;border-radius:99px;display:inline-block}
+  .pill{font-size:.65rem;padding:.12rem .5rem;border-radius:99px;border:1px solid;white-space:nowrap}
+</style>
+
+<script>
+const DATA = [
+  // ---- MAÑANA (morning) ----
+  {n:1,m:'morning',t:'Respiración 4-7-8',d:'Inhalá 4 seg, sostené 7, exhalá 8. 4 ciclos para calmar y centrar.',dur:'3 min',days:['Todos']},
+  {n:2,m:'morning',t:'Respiración cuadrada',d:'Inhalá 4, sostené 4, exhalá 4, sostené 4. 5 rondas para enfocar.',dur:'3 min',days:['Todos']},
+  {n:3,m:'morning',t:'Suspiro fisiológico',d:'Doble inhalación por nariz + exhalación larga. 5 veces para bajar la ansiedad.',dur:'2 min',days:['Todos']},
+  {n:4,m:'morning',t:'Coherencia cardíaca',d:'Respirá a 6 por minuto (5 seg / 5 seg) durante 5 min.',dur:'5 min',days:['Todos']},
+  {n:5,m:'morning',t:'Respiración energizante',d:'10 respiraciones rápidas y suaves por nariz para activar el cuerpo.',dur:'2 min',days:['Lun','Mar-Jue']},
+  {n:6,m:'morning',t:'Respiración alterna',d:'Tapá una fosa nasal y alterná. Equilibra y despeja la mente.',dur:'4 min',days:['Todos']},
+  {n:7,m:'morning',t:'3 respiraciones conscientes',d:'Antes de tocar el teléfono, 3 respiraciones profundas y atentas.',dur:'1 min',days:['Todos']},
+  {n:8,m:'morning',t:'Respiración con conteo',d:'Inhalá y exhalá contando de 10 a 1, soltando un pensamiento por número.',dur:'3 min',days:['Mar-Jue']},
+  {n:9,m:'morning',t:'Visualización de una letra',d:'Cerrá los ojos y visualizá una letra que te represente hoy. Ágil y rápido.',dur:'3 min',days:['Lun']},
+  {n:10,m:'morning',t:'Visualización de luz',d:'Imaginá una luz cálida que entra al inhalar y llena el cuerpo.',dur:'4 min',days:['Todos']},
+  {n:11,m:'morning',t:'Intención del día',d:'Elegí una palabra-guía para hoy (calma, foco, valentía) y respirá con ella.',dur:'3 min',days:['Todos']},
+  {n:12,m:'morning',t:'Body scan express',d:'Recorré el cuerpo de la cabeza a los pies notando tensiones, sin juzgar.',dur:'5 min',days:['Todos']},
+  {n:13,m:'morning',t:'Anclaje en el sonido',d:'Quedate quieta 3 min escuchando todos los sonidos a tu alrededor.',dur:'3 min',days:['Todos']},
+  {n:14,m:'morning',t:'Meditación de la sonrisa',d:'Sonreí suavemente y llevá esa sensación al pecho y la panza.',dur:'2 min',days:['Lun','Mar-Jue']},
+  {n:15,m:'morning',t:'Mantra matinal',d:'Repetí en silencio "hoy estoy presente" al ritmo de la respiración.',dur:'3 min',days:['Todos']},
+  {n:16,m:'morning',t:'Visualización del día ideal',d:'Imaginá cómo querés que salga tu día, en detalle, durante 3 min.',dur:'3 min',days:['Lun']},
+  {n:17,m:'morning',t:'Gratitud guiada',d:'Traé a la mente 3 cosas por las que estás agradecida y sentilas.',dur:'3 min',days:['Todos']},
+  {n:18,m:'morning',t:'Atención a la primera taza',d:'Tomá tu café/mate/té con plena atención: aroma, temperatura, sabor.',dur:'5 min',days:['Todos']},
+  {n:19,m:'morning',t:'Meditación de raíces',d:'Sentí los pies en el piso e imaginá raíces que te dan estabilidad.',dur:'3 min',days:['Mar-Jue']},
+  {n:20,m:'morning',t:'Escaneo de emociones',d:'Preguntate "¿cómo amanecí hoy?" y nombrá la emoción sin cambiarla.',dur:'3 min',days:['Todos']},
+  {n:21,m:'morning',t:'Carta del día + intención',d:'Sacá una carta y definí una intención para el día a partir de ella.',dur:'4 min',days:['Todos']},
+  {n:22,m:'morning',t:'Afirmación frente al espejo',d:'Mirándote, decí una afirmación positiva en voz alta 3 veces.',dur:'2 min',days:['Lun','Mar-Jue']},
+  {n:23,m:'morning',t:'3 gratitudes matinales',d:'Escribí o decí 3 cosas concretas por las que estás agradecida hoy.',dur:'2 min',days:['Todos']},
+  {n:24,m:'morning',t:'Cómo quiero sentirme hoy',d:'Elegí una emoción a cultivar y un gesto pequeño para provocarla.',dur:'3 min',days:['Todos']},
+  {n:25,m:'morning',t:'Pregunta poderosa del día',d:'Respondé "¿qué haría hoy más valioso?" antes de empezar.',dur:'2 min',days:['Lun']},
+  {n:26,m:'morning',t:'Mini-ritual de luz',d:'Encendé una vela o abrí la ventana al sol y respirá 1 min agradeciendo.',dur:'2 min',days:['Todos']},
+  {n:27,m:'morning',t:'Visualización de protección',d:'Imaginá una burbuja de luz que te acompaña durante el día.',dur:'3 min',days:['Todos']},
+  {n:28,m:'morning',t:'Intención para un vínculo',d:'Pensá en alguien y enviale mentalmente un buen deseo.',dur:'2 min',days:['Mar-Jue']},
+  {n:29,m:'morning',t:'Frase-ancla del día',d:'Elegí una frase inspiradora y tenela presente como guía hasta la noche.',dur:'1 min',days:['Todos']},
+  {n:30,m:'morning',t:'Meditación de impulso (lunes)',d:'3 min visualizando una semana que arranca con fuerza y claridad.',dur:'3 min',days:['Lun']},
+  // ---- TARDE (afternoon) ----
+  {n:31,m:'afternoon',t:'2 vueltas a la manzana con música',d:'Caminá 2 vueltas escuchando una canción que te suba el ánimo.',dur:'15 min',days:['Lun']},
+  {n:32,m:'afternoon',t:'Caminata consciente',d:'Caminá 10 min atendiendo cada paso y la respiración.',dur:'10 min',days:['Todos']},
+  {n:33,m:'afternoon',t:'Caminar descalza en el pasto',d:'Sacate los zapatos y caminá sobre pasto/tierra unos minutos.',dur:'5 min',days:['Todos']},
+  {n:34,m:'afternoon',t:'Caminata + sol',d:'Caminá 10 min donde te dé el sol en la cara y los brazos.',dur:'10 min',days:['Todos']},
+  {n:35,m:'afternoon',t:'Caminata de gratitud',d:'Caminá nombrando mentalmente cosas que ves y agradecés.',dur:'10 min',days:['Mar-Jue']},
+  {n:36,m:'afternoon',t:'Caminata rápida energizante',d:'8 min a paso firme para activar circulación y despejar la cabeza.',dur:'8 min',days:['Lun','Mar-Jue']},
+  {n:37,m:'afternoon',t:'Caminata larga del viernes',d:'Caminata más larga para cerrar la semana con el cuerpo activo.',dur:'25 min',days:['Vie']},
+  {n:38,m:'afternoon',t:'Mini-excursión al aire libre',d:'Salí a un parque o plaza cercana y quedate al aire libre.',dur:'20 min',days:['Sáb']},
+  {n:39,m:'afternoon',t:'Estiramiento de 5 minutos',d:'Estirá cuello, hombros, espalda y piernas suavemente.',dur:'5 min',days:['Todos']},
+  {n:40,m:'afternoon',t:'10 sentadillas',d:'10 sentadillas lentas prestando atención a la postura.',dur:'3 min',days:['Lun','Mar-Jue']},
+  {n:41,m:'afternoon',t:'Bailar 1 canción',d:'Poné un tema que te encante y bailalo entero, sin que nadie mire.',dur:'4 min',days:['Todos']},
+  {n:42,m:'afternoon',t:'Subir y bajar escaleras',d:'2-3 series de escaleras para activar el cuerpo en el break.',dur:'5 min',days:['Mar-Jue']},
+  {n:43,m:'afternoon',t:'Micro-rutina de oficina',d:'Hombros, muñecas y cuello si pasaste mucho tiempo sentada.',dur:'4 min',days:['Todos']},
+  {n:44,m:'afternoon',t:'Saludo al sol simplificado',d:'3 rondas de una secuencia suave de yoga de pie.',dur:'6 min',days:['Todos']},
+  {n:45,m:'afternoon',t:'Sacudir el cuerpo (shaking)',d:'Sacudí brazos, piernas y torso 2 min para soltar tensión.',dur:'2 min',days:['Todos']},
+  {n:46,m:'afternoon',t:'Plancha + respiración',d:'Aguantá una plancha cómoda respirando lento, 2-3 series.',dur:'4 min',days:['Mar-Jue']},
+  {n:47,m:'afternoon',t:'Estiramiento de cadera',d:'Aperturas suaves de cadera para liberar tensión acumulada.',dur:'5 min',days:['Todos']},
+  {n:48,m:'afternoon',t:'Caminata de pies a cabeza',d:'Caminá por la casa moviendo cada articulación conscientemente.',dur:'4 min',days:['Todos']},
+  {n:49,m:'afternoon',t:'20 saltos suaves',d:'Saltitos en el lugar para activar circulación y ánimo.',dur:'2 min',days:['Lun']},
+  {n:50,m:'afternoon',t:'Rutina express de fuerza',d:'Sentadillas + flexiones de pared + abdominales suaves.',dur:'8 min',days:['Vie']},
+  {n:51,m:'afternoon',t:'10 minutos de sol',d:'Exponete al sol 10 min (cara y brazos) para activar serotonina.',dur:'10 min',days:['Todos']},
+  {n:52,m:'afternoon',t:'Respirar al aire libre',d:'Salí a una terraza/patio/balcón y respirá profundo 5 min.',dur:'5 min',days:['Todos']},
+  {n:53,m:'afternoon',t:'Contacto con la naturaleza',d:'Tocá una planta, regá, observá el cielo unos minutos.',dur:'5 min',days:['Todos']},
+  {n:54,m:'afternoon',t:'Hidratación consciente',d:'Tomá un vaso de agua despacio, prestando atención.',dur:'2 min',days:['Todos']},
+  {n:55,m:'afternoon',t:'Mirada lejana',d:'Mirá el horizonte 5 min para descansar la vista de las pantallas.',dur:'5 min',days:['Mar-Jue']},
+  {n:56,m:'afternoon',t:'Almuerzo sin pantallas',d:'Comé sin teléfono, prestando atención a los sabores.',dur:'15 min',days:['Todos']},
+  {n:57,m:'afternoon',t:'Café/mate en el patio',d:'Tomate el break afuera en vez de adentro.',dur:'10 min',days:['Todos']},
+  {n:58,m:'afternoon',t:'Caminar mientras hablás',d:'La próxima llamada, hacela caminando.',dur:'10 min',days:['Mar-Jue']},
+  {n:59,m:'afternoon',t:'Salida social del sábado',d:'Juntate con alguien o salí a un lugar que te guste: vinculate.',dur:'libre',days:['Sáb']},
+  {n:60,m:'afternoon',t:'Plan al aire libre del sábado',d:'Andá a una plaza, río o parque; algo que te invite a salir de casa.',dur:'libre',days:['Sáb']},
+  // ---- NOCHE (evening) ----
+  {n:61,m:'evening',t:'El mejor momento del día',d:'Recordá un momento de hoy que te haya hecho bien.',dur:'3 min',days:['Todos']},
+  {n:62,m:'evening',t:'¿Qué aprendí hoy?',d:'Anotá una cosa que aprendiste o descubriste hoy.',dur:'3 min',days:['Todos']},
+  {n:63,m:'evening',t:'3 gratitudes nocturnas',d:'Escribí 3 cosas del día por las que estás agradecida.',dur:'3 min',days:['Todos']},
+  {n:64,m:'evening',t:'Desconexión trabajo→casa',d:'2 min de respiración para "cerrar" el día laboral y entrar a tu tiempo.',dur:'2 min',days:['Lun','Mar-Jue']},
+  {n:65,m:'evening',t:'Soltar el día',d:'Imaginá que dejás en una caja todo lo que ya no podés resolver hoy.',dur:'3 min',days:['Todos']},
+  {n:66,m:'evening',t:'Una cosa que hice bien',d:'Reconocé algo que hiciste bien hoy, por chico que sea.',dur:'2 min',days:['Todos']},
+  {n:67,m:'evening',t:'Escaneo emocional de cierre',d:'Nombrá cómo te sentís ahora y agradecé al cuerpo el día.',dur:'3 min',days:['Todos']},
+  {n:68,m:'evening',t:'Carta a mañana',d:'Escribí una intención corta para el día siguiente.',dur:'3 min',days:['Mar-Jue']},
+  {n:69,m:'evening',t:'Respiración para dormir',d:'Exhalaciones largas (4-7-8) para preparar el cuerpo al descanso.',dur:'4 min',days:['Todos']},
+  {n:70,m:'evening',t:'Gratitud por una persona',d:'Pensá en alguien que sumó a tu día y, si querés, mandale un mensaje.',dur:'3 min',days:['Todos']},
+  {n:71,m:'evening',t:'Diario libre de 3 líneas',d:'Escribí lo que sea, sin filtro, durante 3 líneas.',dur:'4 min',days:['Todos']},
+  {n:72,m:'evening',t:'Visualización del descanso',d:'Imaginá tu cuerpo aflojando de los pies a la cabeza.',dur:'4 min',days:['Todos']},
+  {n:73,m:'evening',t:'Viernes: ¿qué hice esta semana?',d:'Repasá lo que lograste esta semana, grande o chico.',dur:'5 min',days:['Vie']},
+  {n:74,m:'evening',t:'Aprendizaje de la semana',d:'Una lección que te deja la semana que termina.',dur:'4 min',days:['Vie']},
+  {n:75,m:'evening',t:'Cierre amable del viernes',d:'Agradecé a la semana y soltá lo pendiente para el lunes.',dur:'3 min',days:['Vie']},
+  {n:76,m:'evening',t:'Domingo: ¿qué me dio felicidad?',d:'Identificá lo que te dio felicidad esta semana para repetirlo.',dur:'5 min',days:['Dom']},
+  {n:77,m:'evening',t:'Evaluación de la semana',d:'Puntuá tu semana del 1 al 10 y escribí por qué.',dur:'5 min',days:['Dom']},
+  {n:78,m:'evening',t:'Lo que quiero llevar a la próxima',d:'Elegí 1 hábito o momento bueno para sostener.',dur:'4 min',days:['Dom']},
+  {n:79,m:'evening',t:'Soltar lo que no funcionó',d:'Reconocé algo que no salió y soltalo sin culpa.',dur:'4 min',days:['Dom']},
+  {n:80,m:'evening',t:'Intención para la semana',d:'Definí una palabra-guía para la semana que empieza.',dur:'3 min',days:['Dom']},
+  {n:81,m:'evening',t:'"Hoy hice lo que pude, y está bien."',d:'Leela despacio y dejá que se asiente.',dur:'1 min',days:['Todos']},
+  {n:82,m:'evening',t:'"Lo que resistís, persiste."',d:'Reflexioná un minuto sobre algo que estás resistiendo.',dur:'2 min',days:['Todos']},
+  {n:83,m:'evening',t:'"No tengo que resolverlo esta noche."',d:'Permiso para descansar sin respuestas.',dur:'1 min',days:['Todos']},
+  {n:84,m:'evening',t:'"El descanso también es productivo."',d:'Soltá la exigencia antes de dormir.',dur:'1 min',days:['Todos']},
+  {n:85,m:'evening',t:'"Pequeños pasos también son avance."',d:'Reconocé un paso chico que diste hoy.',dur:'1 min',days:['Todos']},
+  {n:86,m:'evening',t:'"Soy más que un día difícil."',d:'Recordatorio para los días que pesaron.',dur:'1 min',days:['Todos']},
+  {n:87,m:'evening',t:'"Importa la dirección, no la velocidad."',d:'Pensá si vas hacia donde querés.',dur:'2 min',days:['Mar-Jue']},
+  {n:88,m:'evening',t:'"Cierro este día con gratitud."',d:'Una respiración profunda agradeciendo el día.',dur:'1 min',days:['Todos']},
+  {n:89,m:'evening',t:'"Mañana es una nueva oportunidad."',d:'Soltá lo de hoy y abrí espacio para mañana.',dur:'1 min',days:['Todos']},
+  {n:90,m:'evening',t:'"Estoy donde necesito estar."',d:'Aceptación del momento presente antes de dormir.',dur:'1 min',days:['Todos']},
+];
+
+const MOMENTS = {
+  morning:   {label:'🌅 Mañana', sub:'Mente / Espiritualidad', color:'morning'},
+  afternoon: {label:'🏃 Tarde',  sub:'Cuerpo / Actividad',     color:'afternoon'},
+  evening:   {label:'🌙 Noche',  sub:'Reflexión / Pensamiento',color:'evening'},
+};
+const DAY_COLORS = {
+  'Todos':'border-slate-600 text-slate-400',
+  'Lun':'border-morning text-morning',
+  'Mar-Jue':'border-afternoon text-afternoon',
+  'Vie':'border-amber-400 text-amber-300',
+  'Sáb':'border-pink-400 text-pink-300',
+  'Dom':'border-evening text-evening',
+};
+
+const KEY = 'fernada_base_ejercicios_v1';
+let approved = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+let fMoment = 'all', fDay = 'all';
+
+function save(){ localStorage.setItem(KEY, JSON.stringify([...approved])); }
+
+function render(){
+  const root = document.getElementById('sections');
+  root.innerHTML = '';
+  for (const mk of Object.keys(MOMENTS)){
+    if (fMoment !== 'all' && fMoment !== mk) continue;
+    const M = MOMENTS[mk];
+    const items = DATA.filter(x => x.m === mk);
+    const section = document.createElement('section');
+    section.innerHTML = `
+      <div class="flex items-baseline gap-3 mb-4">
+        <span class="dot bg-${M.color}" style="width:.7rem;height:.7rem"></span>
+        <h2 class="text-2xl font-bold">${M.label}</h2>
+        <span class="text-slate-500 text-sm">${M.sub} · 30</span>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3" id="grid-${mk}"></div>`;
+    root.appendChild(section);
+    const grid = section.querySelector(`#grid-${mk}`);
+    for (const it of items){
+      const visible = (fDay === 'all') || it.days.includes(fDay);
+      const isDone = approved.has(it.n);
+      const pills = it.days.map(d=>`<span class="pill ${DAY_COLORS[d]||'border-slate-600 text-slate-400'}">${d}</span>`).join(' ');
+      const el = document.createElement('button');
+      el.className = `card text-left bg-panel/70 border border-edge rounded-xl p-4 backdrop-blur ${isDone?'done':''} ${visible?'':'hidden-card'}`;
+      el.onclick = ()=>toggle(it.n);
+      el.innerHTML = `
+        <div class="flex items-start gap-3">
+          <div class="mt-0.5 shrink-0 w-6 h-6 rounded-md border ${isDone?'bg-'+M.color+' border-'+M.color:'border-edge'} flex items-center justify-center text-ink text-sm font-bold">${isDone?'✓':''}</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-[0.7rem] text-slate-500 font-mono">#${it.n}</span>
+              <span class="text-[0.7rem] text-slate-500">⏱ ${it.dur}</span>
+            </div>
+            <h3 class="title font-semibold leading-snug">${it.t}</h3>
+            <p class="text-sm text-slate-400 mt-1 leading-snug">${it.d}</p>
+            <div class="flex flex-wrap gap-1.5 mt-2">${pills}</div>
+          </div>
+        </div>`;
+      grid.appendChild(el);
+    }
+  }
+  updateProgress();
+}
+
+function toggle(n){
+  if (approved.has(n)) approved.delete(n); else approved.add(n);
+  save(); render();
+}
+function resetAll(){ if(confirm('¿Reiniciar todas las aprobaciones?')){ approved.clear(); save(); render(); } }
+function updateProgress(){
+  document.getElementById('doneCount').textContent = approved.size;
+  document.getElementById('bar').style.width = (approved.size/90*100)+'%';
+}
+
+document.querySelectorAll('#momentFilters .fbtn').forEach(b=>b.onclick=()=>{
+  fMoment=b.dataset.m;
+  document.querySelectorAll('#momentFilters .fbtn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); render();
+});
+document.querySelectorAll('#dayFilters .fbtn').forEach(b=>b.onclick=()=>{
+  fDay=b.dataset.d;
+  document.querySelectorAll('#dayFilters .fbtn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); render();
+});
+
+render();
+</script>
+</body>
+</html>
