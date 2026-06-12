@@ -157,11 +157,11 @@ const DATA = [
   {n:58,m:'afternoon',t:'Caminar mientras hablás',d:'La próxima llamada, hacela caminando.',dur:'10 min',days:['Mar-Jue']},
   {n:59,m:'afternoon',t:'Salida social del sábado',d:'Juntate con alguien o salí a un lugar que te guste. ¿Qué vínculo querés fortalecer: amigos, familia, pareja o compañeros?',dur:'libre',days:['Sáb']},
   {n:60,m:'afternoon',t:'Plan al aire libre del sábado',d:'Andá a una plaza, río o parque; algo que te invite a salir de casa.',dur:'libre',days:['Sáb']},
+  {n:64,m:'afternoon',t:'Desconexión trabajo→casa',d:'2 min de respiración para "cerrar" el día laboral y entrar a tu tiempo.',dur:'2 min',days:['Lun','Mar-Jue']},
   // ---- NOCHE (evening) ----
   {n:61,m:'evening',t:'El mejor momento del día',d:'Recordá un momento de hoy que te haya hecho bien. Tip: poné un cronómetro para darte unos minutos.',dur:'3 min',days:['Todos']},
   {n:62,m:'evening',t:'¿Qué aprendí hoy?',d:'Anotá una cosa que aprendiste o descubriste hoy. Tené un anotador a mano para registrar lo que sentiste.',dur:'3 min',days:['Todos']},
   {n:63,m:'evening',t:'3 gratitudes nocturnas',d:'Escribí 3 cosas del día por las que estás agradecida.',dur:'3 min',days:['Todos']},
-  {n:64,m:'evening',t:'Desconexión trabajo→casa',d:'2 min de respiración para "cerrar" el día laboral y entrar a tu tiempo.',dur:'2 min',days:['Lun','Mar-Jue']},
   {n:65,m:'evening',t:'Soltar el día',d:'Imaginá que dejás en una caja todo lo que ya no podés resolver hoy.',dur:'3 min',days:['Todos']},
   {n:66,m:'evening',t:'Una cosa que hice bien',d:'Reconocé algo que hiciste bien hoy, por chico que sea.',dur:'2 min',days:['Todos']},
   {n:67,m:'evening',t:'Escaneo emocional de cierre',d:'Nombrá cómo te sentís ahora y agradecé al cuerpo el día.',dur:'3 min',days:['Todos']},
@@ -222,7 +222,7 @@ function render(){
       <div class="flex items-baseline gap-3 mb-4">
         <span class="dot bg-${M.color}" style="width:.7rem;height:.7rem"></span>
         <h2 class="text-2xl font-bold">${M.label}</h2>
-        <span class="text-slate-500 text-sm">${M.sub} · 30</span>
+        <span class="text-slate-500 text-sm">${M.sub} · ${items.length}</span>
       </div>
       <div class="grid sm:grid-cols-2 gap-3" id="grid-${mk}"></div>`;
     root.appendChild(section);
