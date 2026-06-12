@@ -37,7 +37,7 @@ tailwind.config = {
   <header class="mb-8">
     <p class="text-xs tracking-[0.3em] text-slate-500 uppercase mb-3">FERNADA OS · Base terapéutica</p>
     <h1 class="text-4xl sm:text-5xl font-bold leading-tight">
-      Base de <span class="bg-gradient-to-r from-morning via-afternoon to-evening bg-clip-text text-transparent">90 ejercicios</span>
+      Base de <span id="totalHero" class="bg-gradient-to-r from-morning via-afternoon to-evening bg-clip-text text-transparent">90 ejercicios</span>
     </h1>
     <p class="mt-4 text-slate-400 max-w-2xl serif italic text-lg">
       Una base para revisar y aprobar. Tocá cada tarjeta para aprobarla, filtrá por momento o día, y mandale a Andrés lo que quieras cambiar.
@@ -48,7 +48,7 @@ tailwind.config = {
   <div class="bg-panel/70 border border-edge rounded-2xl p-4 mb-6 backdrop-blur">
     <div class="flex items-center justify-between mb-2">
       <span class="text-sm text-slate-400">Aprobados</span>
-      <span class="text-sm font-semibold"><span id="doneCount">0</span> / 90</span>
+      <span class="text-sm font-semibold"><span id="doneCount">0</span> / <span id="totalCount">90</span></span>
     </div>
     <div class="h-2 rounded-full bg-edge overflow-hidden">
       <div id="bar" class="h-full w-0 bg-gradient-to-r from-morning via-afternoon to-evening transition-all"></div>
@@ -96,35 +96,33 @@ tailwind.config = {
 <script>
 const DATA = [
   // ---- MAÑANA (morning) ----
-  {n:1,m:'morning',t:'Respiración 4-7-8',d:'Inhalá 4 seg, sostené 7, exhalá 8. 4 ciclos para calmar y centrar.',dur:'3 min',days:['Todos']},
+  {n:1,m:'morning',t:'Respiración 4-7-8',d:'Si recién empezás, arrancá suave: inhalá 2, sostené 3, exhalá 4; subí de a poco (3-4-5…) hasta 4-7-8. 4 ciclos para calmar.',dur:'3 min',days:['Todos']},
   {n:2,m:'morning',t:'Respiración cuadrada',d:'Inhalá 4, sostené 4, exhalá 4, sostené 4. 5 rondas para enfocar.',dur:'3 min',days:['Todos']},
   {n:3,m:'morning',t:'Suspiro fisiológico',d:'Doble inhalación por nariz + exhalación larga. 5 veces para bajar la ansiedad.',dur:'2 min',days:['Todos']},
-  {n:4,m:'morning',t:'Coherencia cardíaca',d:'Respirá a 6 por minuto (5 seg / 5 seg) durante 5 min.',dur:'5 min',days:['Todos']},
-  {n:5,m:'morning',t:'Respiración energizante',d:'10 respiraciones rápidas y suaves por nariz para activar el cuerpo.',dur:'2 min',days:['Lun','Mar-Jue']},
-  {n:6,m:'morning',t:'Respiración alterna',d:'Tapá una fosa nasal y alterná. Equilibra y despeja la mente.',dur:'4 min',days:['Todos']},
-  {n:7,m:'morning',t:'3 respiraciones conscientes',d:'Antes de tocar el teléfono, 3 respiraciones profundas y atentas.',dur:'1 min',days:['Todos']},
-  {n:8,m:'morning',t:'Respiración con conteo',d:'Inhalá y exhalá contando de 10 a 1, soltando un pensamiento por número.',dur:'3 min',days:['Mar-Jue']},
-  {n:9,m:'morning',t:'Visualización de una letra',d:'Cerrá los ojos y visualizá una letra que te represente hoy. Ágil y rápido.',dur:'3 min',days:['Lun']},
+  {n:4,m:'morning',t:'Coherencia cardíaca',d:'Respirá a 6 por minuto (5 seg / 5 seg) durante 5 min. Poné una alarma a los 5 min y no pienses en el tiempo: solo concentrate.',dur:'5 min',days:['Todos']},
+  {n:5,m:'morning',t:'Respiración energizante',d:'Inhalaciones y exhalaciones cortas y suaves por la nariz, a buen ritmo (tipo fuelle), 10 veces, para despertar el cuerpo. Si te mareás, frená.',dur:'2 min',days:['Lun','Mar-Jue']},
+  {n:6,m:'morning',t:'Respiración alterna',d:'Tapá una fosa nasal, inhalá; cambiá de fosa, exhalá. Alterná y equilibrá. Poné una alarma a los 4 min para no mirar el reloj.',dur:'4 min',days:['Todos']},
+  {n:9,m:'morning',t:'Visualización de una letra',d:'Cerrá los ojos y visualizá una letra concreta que te mostramos (ej. una griega como Ω): su forma y su trazo. Ágil y simple.',dur:'3 min',days:['Lun']},
   {n:10,m:'morning',t:'Visualización de luz',d:'Imaginá una luz cálida que entra al inhalar y llena el cuerpo.',dur:'4 min',days:['Todos']},
-  {n:11,m:'morning',t:'Intención del día',d:'Elegí una palabra-guía para hoy (calma, foco, valentía) y respirá con ella.',dur:'3 min',days:['Todos']},
-  {n:12,m:'morning',t:'Body scan express',d:'Recorré el cuerpo de la cabeza a los pies notando tensiones, sin juzgar.',dur:'5 min',days:['Todos']},
-  {n:13,m:'morning',t:'Anclaje en el sonido',d:'Quedate quieta 3 min escuchando todos los sonidos a tu alrededor.',dur:'3 min',days:['Todos']},
-  {n:14,m:'morning',t:'Meditación de la sonrisa',d:'Sonreí suavemente y llevá esa sensación al pecho y la panza.',dur:'2 min',days:['Lun','Mar-Jue']},
-  {n:15,m:'morning',t:'Mantra matinal',d:'Repetí en silencio "hoy estoy presente" al ritmo de la respiración.',dur:'3 min',days:['Todos']},
-  {n:16,m:'morning',t:'Visualización del día ideal',d:'Imaginá cómo querés que salga tu día, en detalle, durante 3 min.',dur:'3 min',days:['Lun']},
+  {n:11,m:'morning',t:'Intención del día',d:'Elegí una palabra-guía para hoy (calma, foco, valentía) y respirá con ella. Escribila y dejala a la vista: fondo de pantalla, heladera, espejo.',dur:'3 min',days:['Todos']},
+  {n:12,m:'morning',t:'Body scan express',d:'Recorré el cuerpo de la cabeza a los pies notando tensiones, sin juzgar. Acompañá con la respiración o imaginá una luz cálida que baja mientras escaneás.',dur:'5 min',days:['Todos']},
+  {n:13,m:'morning',t:'Anclaje en el sonido',d:'Quedate quieta escuchando todos los sonidos a tu alrededor. Tip: poné un cronómetro en el teléfono (3 min).',dur:'3 min',days:['Todos']},
+  {n:14,m:'morning',t:'Meditación de la sonrisa',d:'Pensá en una flor o una planta y sonreíle; llevá esa sensación cálida al pecho y la panza.',dur:'2 min',days:['Lun','Mar-Jue']},
+  {n:15,m:'morning',t:'Mantra matinal',d:'Repetí en silencio "hoy estoy presente" al ritmo de la respiración. Poné la alarma a los 3 min y soltá el reloj.',dur:'3 min',days:['Todos']},
+  {n:16,m:'morning',t:'Visualización del día ideal',d:'Elegí 3 momentos concretos que querés que pasen hoy e imaginalos en detalle, como 3 imágenes.',dur:'3 min',days:['Lun']},
   {n:17,m:'morning',t:'Gratitud guiada',d:'Traé a la mente 3 cosas por las que estás agradecida y sentilas.',dur:'3 min',days:['Todos']},
   {n:18,m:'morning',t:'Atención a la primera taza',d:'Tomá tu café/mate/té con plena atención: aroma, temperatura, sabor.',dur:'5 min',days:['Todos']},
   {n:19,m:'morning',t:'Meditación de raíces',d:'Sentí los pies en el piso e imaginá raíces que te dan estabilidad.',dur:'3 min',days:['Mar-Jue']},
   {n:20,m:'morning',t:'Escaneo de emociones',d:'Preguntate "¿cómo amanecí hoy?" y nombrá la emoción sin cambiarla.',dur:'3 min',days:['Todos']},
-  {n:21,m:'morning',t:'Carta del día + intención',d:'Sacá una carta y definí una intención para el día a partir de ella.',dur:'4 min',days:['Todos']},
-  {n:22,m:'morning',t:'Afirmación frente al espejo',d:'Mirándote, decí una afirmación positiva en voz alta 3 veces.',dur:'2 min',days:['Lun','Mar-Jue']},
+  {n:21,m:'morning',t:'Carta del día + intención',d:'Sacá una carta de tu mazo de tarot u oráculo y definí una intención para el día a partir de ella.',dur:'4 min',days:['Todos']},
+  {n:22,m:'morning',t:'Afirmación frente al espejo',d:'Mirándote, decí una afirmación en voz alta 3 veces (ej. "estoy en paz", "puedo con esto"). O buscá el rasgo de tu cara que más te gusta y sonreíle.',dur:'2 min',days:['Lun','Mar-Jue']},
   {n:23,m:'morning',t:'3 gratitudes matinales',d:'Escribí o decí 3 cosas concretas por las que estás agradecida hoy.',dur:'2 min',days:['Todos']},
   {n:24,m:'morning',t:'Cómo quiero sentirme hoy',d:'Elegí una emoción a cultivar y un gesto pequeño para provocarla.',dur:'3 min',days:['Todos']},
   {n:25,m:'morning',t:'Pregunta poderosa del día',d:'Respondé "¿qué haría hoy más valioso?" antes de empezar.',dur:'2 min',days:['Lun']},
   {n:26,m:'morning',t:'Mini-ritual de luz',d:'Encendé una vela o abrí la ventana al sol y respirá 1 min agradeciendo.',dur:'2 min',days:['Todos']},
-  {n:27,m:'morning',t:'Visualización de protección',d:'Imaginá una burbuja de luz que te acompaña durante el día.',dur:'3 min',days:['Todos']},
+  {n:27,m:'morning',t:'Visualización de protección',d:'Imaginá una burbuja de luz que te acompaña durante el día. Hacelo antes de levantarte o mientras tomás tu café.',dur:'3 min',days:['Todos']},
   {n:28,m:'morning',t:'Intención para un vínculo',d:'Pensá en alguien y enviale mentalmente un buen deseo.',dur:'2 min',days:['Mar-Jue']},
-  {n:29,m:'morning',t:'Frase-ancla del día',d:'Elegí una frase inspiradora y tenela presente como guía hasta la noche.',dur:'1 min',days:['Todos']},
+  {n:29,m:'morning',t:'Frase-ancla del día',d:'Elegí una frase inspiradora y dejala a la vista (heladera, alacena, espejo) para volver a ella durante el día.',dur:'1 min',days:['Todos']},
   {n:30,m:'morning',t:'Meditación de impulso (lunes)',d:'3 min visualizando una semana que arranca con fuerza y claridad.',dur:'3 min',days:['Lun']},
   // ---- TARDE (afternoon) ----
   {n:31,m:'afternoon',t:'2 vueltas a la manzana con música',d:'Caminá 2 vueltas escuchando una canción que te suba el ánimo.',dur:'15 min',days:['Lun']},
@@ -260,7 +258,9 @@ function toggle(n){
 function resetAll(){ if(confirm('¿Reiniciar todas las aprobaciones?')){ approved.clear(); save(); render(); } }
 function updateProgress(){
   document.getElementById('doneCount').textContent = approved.size;
-  document.getElementById('bar').style.width = (approved.size/90*100)+'%';
+  document.getElementById('totalCount').textContent = DATA.length;
+  document.getElementById('totalHero').textContent = DATA.length + ' ejercicios';
+  document.getElementById('bar').style.width = (approved.size/DATA.length*100)+'%';
 }
 
 document.querySelectorAll('#momentFilters .fbtn').forEach(b=>b.onclick=()=>{
